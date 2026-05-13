@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>טריוויה בנושאי הרדמה</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root[data-theme="light"]{
+  --bg:#f7f7f5;
+  --surface:#ffffff;
+  --surface-2:#f0efec;
+  --surface-3:#e8e7e3;
+  --border:rgba(0,0,0,0.08);
+  --border-strong:rgba(0,0,0,0.16);
+  --text:#1a1a1a;
+  --text-muted:#5c5c5c;
+  --text-faint:#8a8a8a;
+  --accent:#3b6ea5;
+  --accent-soft:rgba(59,110,165,0.10);
+  --accent-strong:#2a5a90;
+  --gold:#c8973b;
+  --success:#2d8659;
+  --success-soft:rgba(45,134,89,0.10);
+  --error:#b03a3a;
+  --error-soft:rgba(176,58,58,0.10);
+  --warn:#c47a1f;
+  --shadow:0 2px 8px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-lg:0 8px 24px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.06);
+}
+:root[data-theme="dark"]{
+  --bg:#15161a;
+  --surface:#1d1f24;
+  --surface-2:#25272d;
+  --surface-3:#2e3038;
+  --border:rgba(255,255,255,0.08);
+  --border-strong:rgba(255,255,255,0.18);
+  --text:#ecedef;
+  --text-muted:#a8aab0;
+  --text-faint:#70737a;
+  --accent:#7aa8d9;
+  --accent-soft:rgba(122,168,217,0.12);
+  --accent-strong:#a3c4e6;
+  --gold:#e2b964;
+  --success:#65c597;
+  --success-soft:rgba(101,197,151,0.12);
+  --error:#e07b7b;
+  --error-soft:rgba(224,123,123,0.12);
+  --warn:#e5a861;
+  --shadow:0 2px 8px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
+  --shadow-lg:0 8px 24px rgba(0,0,0,0.4), 0 2px 6px rgba(0,0,0,0.3);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{
+  min-height:100dvh;
+  font-family:'Heebo',-apple-system,BlinkMacSystemFont,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  font-size:16px;
+  line-height:1.55;
+  transition:background 200ms ease, color 200ms ease;
+}
+
+/* Navigation */
+nav{
+  position:sticky;top:0;z-index:100;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px clamp(16px,4vw,40px);
+  backdrop-filter:blur(10px);
+}
+.brand{
+  display:flex;align-items:center;gap:10px;
+  font-weight:700;font-size:1.05rem;color:var(--text);
+  letter-spacing:-0.01em;
+}
+.brand-mark{
+  width:34px;height:34px;border-radius:10px;
+  background:var(--accent);color:#fff;
+  display:grid;place-items:center;font-weight:800;
+  font-size:1.1rem;
+}
+.nav-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.nav-tab{
+  padding:8px 14px;border-radius:999px;
+  font-size:0.88rem;font-weight:500;
+  border:1px solid transparent;background:transparent;
+  color:var(--text-muted);cursor:pointer;
+  font-family:inherit;
+  transition:all 160ms ease;
+}
+.nav-tab:hover{color:var(--text);background:var(--surface-2)}
+.nav-tab.active{
+  color:var(--accent-strong);
+  background:var(--accent-soft);
+  border-color:var(--accent-soft);
+}
+.nav-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{
+  width:38px;height:38px;border-radius:50%;
+  background:transparent;border:1px solid var(--border);
+  color:var(--text-muted);cursor:pointer;
+  display:grid;place-items:center;
+  transition:all 160ms ease;
+}
+.icon-btn:hover{background:var(--surface-2);color:var(--text);border-color:var(--border-strong)}
+.icon-btn svg{width:18px;height:18px}
+.sync-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--text-faint);
+  box-shadow:0 0 0 0 currentColor;
+  transition:all 220ms ease;
+}
+.sync-dot.synced{background:var(--success)}
+.sync-dot.syncing{background:var(--warn);animation:pulse 1.2s ease-in-out infinite}
+.sync-dot.error{background:var(--error)}
+.sync-dot.local{background:var(--text-faint)}
+@keyframes pulse{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:0.5;transform:scale(0.85)}
+}
+.sync-tooltip{
+  position:absolute;top:60px;left:16px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:10px 14px;
+  font-size:0.84rem;color:var(--text-muted);
+  box-shadow:var(--shadow);
+  pointer-events:none;opacity:0;transform:translateY(-4px);
+  transition:all 180ms ease;z-index:200;
+  white-space:nowrap;
+}
+.sync-tooltip.show{opacity:1;transform:translateY(0)}
+
+main{
+  padding:clamp(20px,4vw,40px) clamp(16px,4vw,40px);
+  max-width:880px;margin:0 auto;
+}
+
+.screen{display:none;animation:fadeIn 240ms ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* Home */
+.hero{text-align:center;padding:32px 0 24px}
+.hero h1{
+  font-size:clamp(1.8rem,4vw,2.6rem);
+  font-weight:800;letter-spacing:-0.02em;
+  margin-bottom:12px;
+}
+.hero p{
+  color:var(--text-muted);font-size:1.05rem;
+  max-width:520px;margin:0 auto;
+}
+.stats-row{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:12px;margin:28px 0;
+}
+.stat-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;padding:18px 14px;
+  text-align:center;
+}
+.stat-num{font-size:1.6rem;font-weight:800;color:var(--accent-strong)}
+.stat-label{font-size:0.82rem;color:var(--text-muted);margin-top:4px}
+
+.start-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:28px;
+  box-shadow:var(--shadow);
+  margin-top:8px;
+}
+.start-card h2{
+  font-size:1.25rem;font-weight:700;margin-bottom:6px;
+}
+.start-card p{color:var(--text-muted);font-size:0.94rem;margin-bottom:18px}
+.form-group{margin-bottom:14px}
+.form-label{
+  display:block;font-size:0.86rem;font-weight:500;
+  color:var(--text-muted);margin-bottom:6px;
+}
+input[type="text"],input[type="password"],textarea,select{
+  width:100%;padding:11px 14px;
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:10px;
+  font-family:inherit;font-size:0.96rem;color:var(--text);
+  transition:border 160ms ease, box-shadow 160ms ease;
+  direction:rtl;
+}
+input:focus,textarea:focus,select:focus{
+  outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft);
+}
+textarea{resize:vertical;min-height:80px}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 22px;border-radius:10px;border:none;
+  font-family:inherit;font-size:0.96rem;font-weight:600;
+  cursor:pointer;transition:all 160ms ease;
+  text-decoration:none;
+}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-strong)}
+.btn-primary:disabled{background:var(--surface-3);color:var(--text-faint);cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--text-muted);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface-2);color:var(--text)}
+.btn-danger{background:var(--error);color:#fff}
+.btn-danger:hover{filter:brightness(0.95)}
+.btn-full{width:100%}
+.btn-sm{padding:7px 12px;font-size:0.86rem}
+
+/* Game */
+.game-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:18px;flex-wrap:wrap;gap:12px;
+}
+.q-counter{
+  font-size:0.88rem;color:var(--text-muted);
+}
+.score-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--accent-soft);color:var(--accent-strong);
+  padding:6px 14px;border-radius:999px;
+  font-weight:700;font-size:0.95rem;
+}
+.progress{
+  height:4px;background:var(--surface-2);border-radius:999px;
+  overflow:hidden;margin-bottom:24px;
+}
+.progress-fill{
+  height:100%;background:var(--accent);
+  transition:width 360ms cubic-bezier(0.4,0,0.2,1);
+  border-radius:999px;
+}
+.q-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:18px;padding:28px 26px;
+  box-shadow:var(--shadow);
+}
+.timer-row{
+  display:flex;align-items:center;gap:14px;margin-bottom:20px;
+}
+.timer-circle{
+  position:relative;width:54px;height:54px;flex-shrink:0;
+}
+.timer-circle svg{transform:rotate(-90deg)}
+.timer-track{stroke:var(--surface-2);stroke-width:4;fill:none}
+.timer-bar{
+  stroke:var(--accent);stroke-width:4;fill:none;
+  stroke-linecap:round;
+  transition:stroke-dashoffset 1000ms linear, stroke 200ms ease;
+}
+.timer-text{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font-weight:700;font-size:1.05rem;color:var(--text);
+}
+.q-text{
+  font-size:1.18rem;font-weight:600;line-height:1.5;
+  flex:1;
+}
+.options-list{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.opt-btn{
+  background:var(--bg);
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  padding:14px 18px;
+  font-family:inherit;font-size:1rem;color:var(--text);
+  cursor:pointer;
+  display:flex;align-items:center;gap:14px;
+  text-align:right;direction:rtl;
+  transition:all 160ms ease;
+}
+.opt-btn:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.opt-btn:disabled{cursor:default}
+.opt-letter{
+  width:30px;height:30px;border-radius:50%;
+  background:var(--surface-2);color:var(--text-muted);
+  display:grid;place-items:center;font-weight:700;
+  font-size:0.92rem;flex-shrink:0;
+  transition:all 160ms ease;
+}
+.opt-btn.correct{
+  border-color:var(--success);background:var(--success-soft);color:var(--success);
+}
+.opt-btn.correct .opt-letter{background:var(--success);color:#fff}
+.opt-btn.wrong{
+  border-color:var(--error);background:var(--error-soft);color:var(--error);
+}
+.opt-btn.wrong .opt-letter{background:var(--error);color:#fff}
+.opt-btn.faded{opacity:0.5}
+
+.feedback{
+  margin-top:18px;padding:14px 16px;
+  border-radius:12px;font-size:0.95rem;
+  display:none;
+}
+.feedback.show{display:block;animation:slideUp 240ms ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.feedback.ok{background:var(--success-soft);color:var(--success);border:1px solid var(--success)}
+.feedback.no{background:var(--error-soft);color:var(--error);border:1px solid var(--error)}
+.feedback-title{font-weight:700;margin-bottom:4px}
+.feedback-exp{color:var(--text);opacity:0.85;font-size:0.92rem;line-height:1.5}
+.next-row{margin-top:18px;display:flex;justify-content:flex-end}
+
+/* Result */
+.result-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:20px;padding:36px 28px;
+  text-align:center;box-shadow:var(--shadow-lg);
+}
+.result-title{font-size:1.6rem;font-weight:800;margin-bottom:6px}
+.result-sub{color:var(--text-muted);margin-bottom:24px}
+.result-score{
+  font-size:4rem;font-weight:800;color:var(--accent-strong);
+  letter-spacing:-0.02em;line-height:1;margin:8px 0 4px;
+}
+.result-meta{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:12px;margin:24px 0;
+}
+.result-meta-item{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:12px;padding:14px 8px;
+}
+.result-meta-num{font-size:1.3rem;font-weight:700}
+.result-meta-label{font-size:0.78rem;color:var(--text-muted);margin-top:2px}
+.result-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+
+/* Leaderboard */
+.section-title{
+  font-size:1.4rem;font-weight:700;margin-bottom:16px;
+  letter-spacing:-0.01em;
+}
+.section-sub{color:var(--text-muted);margin-bottom:20px;font-size:0.95rem}
+.lb-table{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;overflow:hidden;
+}
+.lb-row{
+  display:grid;
+  grid-template-columns:60px 1fr 110px 90px;
+  align-items:center;
+  padding:14px 18px;
+  border-bottom:1px solid var(--border);
+  transition:background 120ms ease;
+}
+.lb-row:last-child{border-bottom:none}
+.lb-row.header{
+  background:var(--surface-2);font-weight:600;
+  font-size:0.85rem;color:var(--text-muted);
+  text-transform:uppercase;letter-spacing:0.04em;
+}
+.lb-rank{font-weight:700;font-size:1.1rem;color:var(--text-muted)}
+.lb-rank.top1{color:var(--gold)}
+.lb-rank.top2{color:#9ca3af}
+.lb-rank.top3{color:#c08457}
+.lb-name{font-weight:600}
+.lb-meta{font-size:0.84rem;color:var(--text-muted)}
+.lb-score{font-weight:700;color:var(--accent-strong);text-align:left}
+.lb-empty{padding:36px 20px;text-align:center;color:var(--text-muted)}
+
+/* Add question */
+.helper{
+  background:var(--accent-soft);
+  border:1px solid var(--accent-soft);
+  border-radius:10px;padding:12px 14px;
+  font-size:0.88rem;color:var(--accent-strong);
+  margin-bottom:18px;
+}
+.options-inputs{display:flex;flex-direction:column;gap:8px}
+.option-input-row{
+  display:flex;align-items:center;gap:8px;
+}
+.option-input-row input{flex:1}
+.option-input-row input[type="radio"]{
+  width:auto;flex:0;accent-color:var(--accent);
+  transform:scale(1.2);cursor:pointer;
+}
+.option-radio-label{
+  display:flex;align-items:center;gap:6px;
+  font-size:0.85rem;color:var(--text-muted);
+  cursor:pointer;white-space:nowrap;
+}
+
+/* Admin */
+.admin-tabs{
+  display:flex;gap:4px;margin-bottom:20px;
+  border-bottom:1px solid var(--border);
+}
+.admin-tab{
+  padding:10px 16px;background:transparent;border:none;
+  font-family:inherit;font-size:0.95rem;font-weight:500;
+  color:var(--text-muted);cursor:pointer;
+  border-bottom:2px solid transparent;
+  margin-bottom:-1px;
+}
+.admin-tab.active{color:var(--accent-strong);border-bottom-color:var(--accent)}
+.admin-section{display:none}
+.admin-section.active{display:block}
+
+.q-list-item{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;padding:14px 16px;
+  margin-bottom:8px;
+}
+.q-list-head{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  gap:12px;margin-bottom:6px;
+}
+.q-list-q{font-weight:600;flex:1;font-size:0.95rem}
+.q-list-tag{
+  font-size:0.72rem;font-weight:600;
+  padding:3px 8px;border-radius:999px;
+  background:var(--surface-2);color:var(--text-muted);
+  white-space:nowrap;flex-shrink:0;
+}
+.q-list-tag.custom{background:var(--accent-soft);color:var(--accent-strong)}
+.q-list-meta{font-size:0.84rem;color:var(--text-muted);margin-bottom:8px}
+.q-list-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* Modal */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,0.5);
+  display:none;align-items:center;justify-content:center;
+  z-index:1000;padding:20px;
+}
+.modal-backdrop.show{display:flex;animation:fadeIn 180ms ease}
+.modal{
+  background:var(--surface);
+  border-radius:16px;padding:24px;
+  max-width:480px;width:100%;
+  max-height:90vh;overflow:auto;
+  box-shadow:var(--shadow-lg);
+}
+.modal h3{font-size:1.2rem;margin-bottom:12px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:var(--surface);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow-lg);
+  border-radius:12px;padding:12px 20px;
+  font-size:0.92rem;font-weight:500;
+  z-index:2000;opacity:0;
+  transition:all 220ms ease;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.ok{border-color:var(--success);color:var(--success)}
+.toast.err{border-color:var(--error);color:var(--error)}
+
+/* Responsive */
+@media (max-width:560px){
+  .nav-tabs{gap:0}
+  .nav-tab{padding:7px 10px;font-size:0.82rem}
+  .stats-row{grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat-num{font-size:1.3rem}
+  .stat-label{font-size:0.72rem}
+  .q-card{padding:20px 18px}
+  .q-text{font-size:1.05rem}
+  .opt-btn{padding:12px 14px;font-size:0.95rem}
+  .lb-row{grid-template-columns:40px 1fr 70px;gap:8px;padding:12px 14px}
+  .lb-row .lb-meta{display:none}
+  .result-meta{grid-template-columns:repeat(3,1fr);gap:8px}
+  .result-meta-num{font-size:1.1rem}
+  .brand{font-size:0.92rem}
+  .brand-mark{width:30px;height:30px;font-size:1rem}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">
+    <div class="brand-mark">ט</div>
+    <span>טריוויה בנושאי הרדמה</span>
+  </div>
+  <div class="nav-tabs" id="nav-tabs">
+    <button class="nav-tab active" data-screen="home">דף הבית</button>
+    <button class="nav-tab" data-screen="leaderboard">לוח שיאים</button>
+    <button class="nav-tab" data-screen="add">הוספת שאלה</button>
+    <button class="nav-tab" data-screen="admin">ניהול</button>
+  </div>
+  <div class="nav-actions">
+    <button class="icon-btn sync-indicator" id="sync-indicator" title="סטטוס סנכרון" aria-label="סטטוס סנכרון">
+      <span class="sync-dot" id="sync-dot"></span>
+    </button>
+    <button class="icon-btn" id="theme-toggle" title="החלפת ערכת נושא" aria-label="החלפת ערכת נושא">
+      <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<main>
+
+<!-- HOME -->
+<section class="screen active" id="screen-home">
+  <div class="hero">
+    <h1>טריוויה בנושאי הרדמה</h1>
+    <p>10 שאלות אקראיות, ניקוד לפי דיוק ומהירות. הצטרפי למשחק והשתבצי בלוח השיאים של המחלקה.</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-total">0</div>
+      <div class="stat-label">שאלות במאגר</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-players">0</div>
+      <div class="stat-label">משתתפות</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-top">—</div>
+      <div class="stat-label">השיא הגבוה</div>
+    </div>
+  </div>
+
+  <div class="start-card">
+    <h2>התחלת סבב חדש</h2>
+    <p>הזיני את הכינוי שלך כדי להתחיל. את יכולה להופיע בלוח השיאים אם תגיעי לציון גבוה.</p>
+    <div class="form-group">
+      <label class="form-label" for="nick">כינוי</label>
+      <input type="text" id="nick" maxlength="20" placeholder="לדוגמה: ד״ר כהן">
+    </div>
+    <button class="btn btn-primary btn-full" id="btn-start">התחילי לשחק</button>
+  </div>
+</section>
+
+<!-- GAME -->
+<section class="screen" id="screen-game">
+  <div class="game-header">
+    <span class="q-counter" id="q-counter">שאלה 1 מתוך 10</span>
+    <span class="score-pill">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      <span id="score-display">0</span>
+    </span>
+  </div>
+  <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+
+  <div class="q-card">
+    <div class="timer-row">
+      <div class="timer-circle">
+        <svg width="54" height="54" viewBox="0 0 54 54">
+          <circle class="timer-track" cx="27" cy="27" r="24"/>
+          <circle class="timer-bar" id="timer-bar" cx="27" cy="27" r="24"
+                  stroke-dasharray="150.8" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-text" id="timer-text">20</div>
+      </div>
+      <div class="q-text" id="q-text">—</div>
+    </div>
+
+    <div class="options-list" id="options-list"></div>
+
+    <div class="feedback" id="feedback">
+      <div class="feedback-title" id="feedback-title"></div>
+      <div class="feedback-exp" id="feedback-exp"></div>
+    </div>
+
+    <div class="next-row" id="next-row" style="display:none">
+      <button class="btn btn-primary" id="btn-next">המשך</button>
+    </div>
+  </div>
+</section>
+
+<!-- RESULT -->
+<section class="screen" id="screen-result">
+  <div class="result-card">
+    <div class="result-title" id="result-title">סבב הסתיים</div>
+    <div class="result-sub" id="result-sub">הנה הסיכום שלך</div>
+    <div class="result-score" id="result-score">0</div>
+    <div style="color:var(--text-muted);font-size:0.9rem">נקודות</div>
+
+    <div class="result-meta">
+      <div class="result-meta-item">
+        <div class="result-meta-num" id="meta-correct">0/10</div>
+        <div class="result-meta-label">תשובות נכונות</div>
+      </div>
+      <div class="result-meta-item">
+        <div class="result-meta-num" id="meta-time">0 ש׳</div>
+        <div class="result-meta-label">זמן ממוצע</div>
+      </div>
+      <div class="result-meta-item">
+        <div class="result-meta-num" id="meta-rank">—</div>
+        <div class="result-meta-label">מיקום בלוח</div>
+      </div>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn btn-primary" id="btn-play-again">סבב נוסף</button>
+      <button class="btn btn-ghost" id="btn-to-leaderboard">לוח השיאים</button>
+      <button class="btn btn-ghost" id="btn-to-home">חזרה לבית</button>
+    </div>
+  </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section class="screen" id="screen-leaderboard">
+  <h2 class="section-title">לוח השיאים</h2>
+  <p class="section-sub">הציונים הגבוהים ביותר מתוך כל המשחקים שנערכו במכשיר זה.</p>
+  <div class="lb-table" id="lb-table"></div>
+</section>
+
+<!-- ADD QUESTION -->
+<section class="screen" id="screen-add">
+  <h2 class="section-title">הוספת שאלה למאגר</h2>
+  <p class="section-sub">כל שאלה שתוסיפי תיכלל באופן אקראי במשחקים הבאים. נא לוודא דיוק התוכן.</p>
+
+  <div class="start-card" style="margin-top:0">
+    <div class="form-group">
+      <label class="form-label" for="aq-q">השאלה</label>
+      <textarea id="aq-q" placeholder="לדוגמה: איזה שריר הוא ההכי חשוב לתפקוד הסרעפת?"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">המסיחים (סמני את התשובה הנכונה)</label>
+      <div class="options-inputs" id="aq-options">
+        <div class="option-input-row">
+          <label class="option-radio-label"><input type="radio" name="aq-correct" value="0" checked> נכונה</label>
+          <input type="text" data-opt="0" placeholder="מסיח 1">
+        </div>
+        <div class="option-input-row">
+          <label class="option-radio-label"><input type="radio" name="aq-correct" value="1"> נכונה</label>
+          <input type="text" data-opt="1" placeholder="מסיח 2">
+        </div>
+        <div class="option-input-row">
+          <label class="option-radio-label"><input type="radio" name="aq-correct" value="2"> נכונה</label>
+          <input type="text" data-opt="2" placeholder="מסיח 3">
+        </div>
+        <div class="option-input-row">
+          <label class="option-radio-label"><input type="radio" name="aq-correct" value="3"> נכונה</label>
+          <input type="text" data-opt="3" placeholder="מסיח 4 (לא חובה)">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="aq-exp">הסבר לתשובה הנכונה</label>
+      <textarea id="aq-exp" placeholder="הסבר קצר שיופיע למשתתפת לאחר המענה"></textarea>
+    </div>
+
+    <button class="btn btn-primary btn-full" id="btn-add-q">הוסיפי למאגר</button>
+  </div>
+</section>
+
+<!-- ADMIN -->
+<section class="screen" id="screen-admin">
+  <div id="admin-login">
+    <h2 class="section-title">כניסת מנהלת</h2>
+    <p class="section-sub">נדרשת סיסמה כדי לערוך את מאגר השאלות ואת לוח השיאים.</p>
+    <div class="start-card" style="margin-top:0;max-width:420px">
+      <div class="form-group">
+        <label class="form-label" for="admin-pw">סיסמה</label>
+        <input type="password" id="admin-pw" placeholder="סיסמת מנהלת">
+      </div>
+      <button class="btn btn-primary btn-full" id="btn-admin-login">התחברי</button>
+    </div>
+  </div>
+
+  <div id="admin-panel" style="display:none">
+    <h2 class="section-title">לוח ניהול</h2>
+    <div class="admin-tabs">
+      <button class="admin-tab active" data-admin-tab="questions">ניהול שאלות</button>
+      <button class="admin-tab" data-admin-tab="scores">ניהול שיאים</button>
+      <button class="admin-tab" data-admin-tab="settings">הגדרות</button>
+    </div>
+
+    <div class="admin-section active" id="admin-tab-questions">
+      <p class="section-sub">סה״כ <span id="admin-q-count">0</span> שאלות. ניתן לערוך או למחוק.</p>
+      <div id="admin-q-list"></div>
+    </div>
+
+    <div class="admin-section" id="admin-tab-scores">
+      <p class="section-sub">ניהול הרשומות בלוח השיאים.</p>
+      <div id="admin-lb-list"></div>
+    </div>
+
+    <div class="admin-section" id="admin-tab-settings">
+      <div class="start-card" style="margin-top:0">
+        <h3 style="margin-bottom:6px">שינוי סיסמת מנהלת</h3>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px">הסיסמה נשמרת מקומית במכשיר זה.</p>
+        <div class="form-group">
+          <label class="form-label">סיסמה חדשה</label>
+          <input type="password" id="new-pw">
+        </div>
+        <button class="btn btn-primary" id="btn-change-pw">שמרי סיסמה</button>
+      </div>
+
+      <div class="start-card">
+        <h3 style="margin-bottom:6px">סנכרון בין מכשירים</h3>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px">סנכרון של מאגר השאלות ולוח השיאים בין כל המכשירים שמשתמשים באפליקציה. הסנכרון מתבצע דרך שירות הענן JSONBin.io.</p>
+
+        <div id="sync-not-connected">
+          <details style="margin-bottom:14px">
+            <summary style="cursor:pointer;font-weight:600;color:var(--accent-strong);margin-bottom:8px">הוראות הגדרה ראשונית ▾</summary>
+            <ol style="margin:8px 18px 0;font-size:0.88rem;color:var(--text-muted);line-height:1.7">
+              <li>היכנסי לאתר <strong>jsonbin.io</strong> והירשמי בחינם.</li>
+              <li>בעמוד הראשי לחצי <strong>"CREATE BIN"</strong>, הזיני תוכן ריק <code>{}</code> ושמרי. העתיקי את ה-<strong>Bin ID</strong>.</li>
+              <li>בתפריט <strong>API Keys</strong> צרי מפתח חדש (Master Key). העתיקי את ה-<strong>X-Master-Key</strong>.</li>
+              <li>הדביקי כאן את שני הערכים ולחצי "התחברי".</li>
+              <li>לאחר ההתחברות יופיע "קוד שיתוף" — העתיקי אותו והכניסי אותו במכשירים אחרים לסנכרון אוטומטי.</li>
+            </ol>
+          </details>
+
+          <div class="form-group">
+            <label class="form-label">Bin ID</label>
+            <input type="text" id="sync-bin-id" placeholder="לדוגמה: 65a1b2c3d4e5f6...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Master Key</label>
+            <input type="password" id="sync-key" placeholder="$2a$10$...">
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-primary" id="btn-sync-connect">התחברי וסנכרני</button>
+          </div>
+
+          <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:14px">
+            <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:10px">או — אם יש לך כבר קוד שיתוף ממכשיר אחר:</p>
+            <div class="form-group" style="margin-bottom:8px">
+              <input type="text" id="sync-share-code" placeholder="הדביקי כאן את קוד השיתוף">
+            </div>
+            <button class="btn btn-ghost" id="btn-sync-from-code">התחברי עם קוד שיתוף</button>
+          </div>
+        </div>
+
+        <div id="sync-connected" style="display:none">
+          <div style="display:flex;align-items:center;gap:10px;background:var(--success-soft);border:1px solid var(--success);color:var(--success);padding:10px 14px;border-radius:10px;margin-bottom:14px">
+            <span style="width:10px;height:10px;border-radius:50%;background:var(--success);display:inline-block"></span>
+            <span style="font-weight:600">מחוברת — הנתונים מסונכרנים בענן</span>
+          </div>
+          <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:6px">קוד שיתוף למכשירים אחרים:</p>
+          <div style="display:flex;gap:8px;margin-bottom:14px">
+            <input type="text" id="sync-share-display" readonly style="flex:1;font-family:monospace;font-size:0.82rem">
+            <button class="btn btn-ghost btn-sm" id="btn-copy-code">העתקה</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" id="btn-sync-pull">משיכה מהענן</button>
+            <button class="btn btn-ghost btn-sm" id="btn-sync-push">דחיפה לענן</button>
+            <button class="btn btn-danger btn-sm" id="btn-sync-disconnect" style="margin-right:auto">ניתוק</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="start-card">
+        <h3 style="margin-bottom:6px">גיבוי ושחזור נתונים</h3>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px">ייצוא של כל הנתונים (שאלות מותאמות + לוח שיאים) לקובץ JSON, או יבוא מקובץ קיים. שימושי לשיתוף נתונים בין מכשירים.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost" id="btn-export">ייצוא נתונים</button>
+          <button class="btn btn-ghost" id="btn-import">יבוא נתונים</button>
+          <input type="file" id="file-import" accept="application/json" style="display:none">
+        </div>
+      </div>
+
+      <div class="start-card">
+        <h3 style="margin-bottom:6px;color:var(--error)">איפוס</h3>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px">מחיקת כל לוח השיאים או כל השאלות המותאמות. פעולה זו אינה הפיכה.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-danger btn-sm" id="btn-clear-lb">איפוס לוח שיאים</button>
+          <button class="btn btn-danger btn-sm" id="btn-clear-cq">מחיקת שאלות מותאמות</button>
+          <button class="btn btn-ghost btn-sm" id="btn-logout" style="margin-right:auto">יציאה</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- Edit modal -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <h3 id="modal-title">עריכת שאלה</h3>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modal-cancel">ביטול</button>
+      <button class="btn btn-primary" id="modal-save">שמרי</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════
+   BUILTIN QUESTIONS (from PPTX)
+═══════════════════════════════════════ */
+const BUILTIN = [
+  {q:"איזה גז שימש בעבר במסיבות סטודנטים לפני שהפך לחומר הרדמה?",options:["אתר","כלורופורם","קסנון"],correct:0,explanation:"סטודנטים נהגו לנשום אתר במסיבות עד שד״ר לונג גילה את התכונות המרדימות שלו"},
+  {q:"איזה גז משמש כמטען קצפות?",options:["NO","N2O","CO2"],correct:1,explanation:"N2O הידוע גם בשם \"גז צחוק\" משמש גם כגז בתוך מטעני קצפות"},
+  {q:"מה הייתה ההשראה לגילוי בדיקת ניקוש הריאות?",options:["חביות שיכר","תופים","ציפור נקר"],correct:0,explanation:"הניקוש התגלה בהשראת הבדיקה לכמות שיכר בחבית בה השתמשו בבתי מרזח"},
+  {q:"על שם איזה סוג מבנה קרויות העליות בלב?",options:["מבצר","וילה","טירה"],correct:1,explanation:"\"אטריום\" היה חדר הכניסה בווילות רומאיות עתיקות"},
+  {q:"מה לחץ הדם הממוצע בזומבים ללא פעילות לבבית?",options:["0","7","120/80"],correct:1,explanation:"לחץ המילוי הסיסטמי ללא פעילות לבבית שווה בממוצע כ-7 ממ״כ"},
+  {q:"כמה זוגות עצבים קרניאלים התגלו עד היום?",options:["11","12","13"],correct:2,explanation:"התגלו 13 זוגות עצבים קרניאלים, האחרון להתגלות היה עצב קרניאלי מספר 0 או 13"},
+  {q:"איזה סוג שוקולד נחשב לקטלני ביותר?",options:["חלב","מריר","לבן"],correct:1,explanation:"בשוקולד מריר יש את הריכוז הגבוה ביותר של תיאוברומין"},
+  {q:"איזה סם פסיכואקטיבי נמצא בשימוש הכי שכיח?",options:["קפאין","הרואין","קנאביס"],correct:0,explanation:"קפאין הוא הסם הפסיכואקטיבי הנפוץ ביותר בעולם"},
+  {q:"איזה בעל חיים הורג הכי הרבה בני אדם?",options:["יתושים","בני אדם","נחשים","כלבים"],correct:0,explanation:"יתושים הורגים בכל שנה כ-3/4 מיליון בני אדם"},
+  {q:"מה נחשב לשיא התמותה כתוצאה מניתוח אחד?",options:["100%","200%","300%"],correct:2,explanation:"3 הרוגים מניתוח אחד: המטופל, אחד הצופים ואחד מעוזרי המנתח"},
+  {q:"באיזה בעל חיים מומלץ לבצע retrograde intubation כקו ראשון?",options:["בני אדם","ג׳ירפות","אלפקות"],correct:2,explanation:"באלפקות — בגלל אנטומיה, שיניים, צוואר ארוך והפרשות מרובות"},
+  {q:"מהיכן נלקחה המכונה הראשונה למדידת pH בבני אדם?",options:["לוריאל","פולקסווגן","קרלסברג"],correct:2,explanation:"מקרלסברג, בעת מגפת הפוליו בדנמרק בשנות ה-50"},
+  {q:"איזה איבר בגוף האדם מסודר כמו בית מלון (מבחינה אטימולוגית)?",options:["ריאה","לב","מוח"],correct:2,explanation:"התלמוס (חדר שינה) צמוד לפורניקס (כספת)"},
+  {q:"איזה חלק במוח מחזיק כריות בין הברכיים (מבחינה אטימולוגית)?",options:["תלמוס","היפוקמפוס","קורטקס"],correct:0,explanation:"לתלמוס אונה גניקולייט (ברך) ולצדה אונת פולבינר (כרית)"},
+  {q:"באיזה חלק של עמוד השדרה אפשר להדגים בUS זנב וגם ראש של סוס?",options:["צווארי","טורקלי","לומברי"],correct:2,explanation:"בחוליות לומבריות: קאודה אקווינה (זנב סוס) והלמינה כ\"ראש סוס\""},
+  {q:"באיזה חלק בגוף ניתן להדגים בUS ראש חתול, ראש סוס ודבשת גמל?",options:["לב","בטן","עמוד שדרה"],correct:2,explanation:"בUS עמוד שדרה רואים מבנים שתוארו כראש חתול, ראש סוס ודבשת גמל"},
+  {q:"מהי שפת המקור של המילים Saphenous ואלכוהול?",options:["יוונית","לטינית","ערבית"],correct:2,explanation:"שתי המילים מגיעות מהשפה הערבית"},
+  {q:"מה שם המרדימה שפיתחה ציון להערכת ילודים לאחר הלידה?",options:["אפגר","טאוסיג","קביטינגן"],correct:0,explanation:"פרופ׳ אפגר פיתחה ציון מהפכני להערכת ילודים"},
+  {q:"מה שם המרדימה שכתבה את הספר הראשון להתנהלות במחלקה לטיפול נמרץ?",options:["אפגר","טאוסיג","קביטינגן"],correct:2,explanation:"ד״ר קביטינגן מדנמרק כתבה את הספר הראשון"},
+  {q:"למי מהאויבות של באטמן יש קשר לסיבוך של VA-ECMO?",options:["קאטוומן","הארלי קווין","פויזן אייבי"],correct:1,explanation:"Harlequin syndrome והארלי קווין — שניהם קרויים על שם ליצן הארלקווין"},
+  {q:"איזה פרח נקרא בעבר \"סרעפת\"?",options:["יקינתון","אמנון ותמר","חרצית"],correct:1,explanation:"\"אמנון ותמר\" נקרא בעבר \"סרעפת\" עד שטשרניחובסקי חידש את המילה"},
+  {q:"באיזה סרט נדרש פעלולן לצום של 12 שעות לפני פעלול?",options:["חולית (2021)","מקס הזועם (1981)"],correct:1,explanation:"מקס הזועם (1981) — הבמאי ביקש מהפעלולן להיות בצום לחירום"},
+  {q:"מה היחס cr:BUN אצל ערפדים?",options:["נמוך מ-12","12-20","גבוה מ-35"],correct:2,explanation:"ליחס גבוה מ-35 רגישות 90% לדימום עיכולי עליון; בערפדים הוא עולה על 50"},
+  {q:"מרעל של איזה בעל חיים מופקת התרופה ביוולירודין?",options:["עלוקות","נחשים","עקרבים"],correct:0,explanation:"ביוולירודין מופקת מרעל עלוקות"},
+  {q:"איזה צבע מתקבל מערבוב הפרין ופרוטמין?",options:["שקוף","כחול","לבן"],correct:2,explanation:"תערובת הפרין-פרוטמין מקבלת צבע לבן"},
+  {q:"מאיזה בעל חיים מופקת התרופה פרוטמין?",options:["חזיר","סלמון","פרה"],correct:1,explanation:"פרוטמין מופקת מדגי סלמון"},
+  {q:"לאיזה בעל חיים אסור להתקין נקז חזה?",options:["באפלו","פיל","נחש"],correct:1,explanation:"לפילים אין חלל פלאורלי — מצב דומה לאחרי ניתוח הדבקת קרומי ריאה"},
+  {q:"איזה tidal volume יש לתת בהנשמה של יונק יבשתי?",options:["כמו בבני אדם","פחות מבני אדם","יותר מבני אדם"],correct:0,explanation:"לכל היונקים היבשתיים: 6 מ״ל לכל ק״ג PBW"},
+  {q:"באיזה שיר מוזכרת בובת החייאה?",options:["Smooth Criminal","Pump It Up","Highway To Hell"],correct:0,explanation:"Smooth Criminal — מתוארת סימולציה רפואית בהשראת סטודנטיות לרפואה"},
+  {q:"איזו מילה כדאי לבקש מנבדקים לומר בעת האזנה לריאות?",options:["סקובי דו","טרקטור","99"],correct:0,explanation:"המחקר מצא ש\"סקובי דו\" ו-\"blue balloon\" הן הטובות ביותר לברונכופוניה"},
+  {q:"מה היה המקצוע של ממציא בובת ההחייאה?",options:["רופא","יצרן צעצועים","מציל"],correct:1,explanation:"לדרל היה יצרן צעצועים צרפתי שהחל לייצר בובות בעקבות טביעת בנו"},
+  {q:"לאיזה בעל חיים יש ריאות בהן זרימת האוויר דומה למחמצן מלאכותי?",options:["בני אדם","ציפורים","צפרדעים"],correct:1,explanation:"לציפורים ריאות עם זרימה חד-כיוונית — בדומה למחמצן מלאכותי"},
+  {q:"לאיזה בעל חיים יש אף שיכול תיאורטית להחליף HME?",options:["בן אדם","דולפין","גמל"],correct:2,explanation:"לגמלים אף המשמר כמעט 100% מהחום והלחות"},
+  {q:"איזה תרופה אפשר לתת IV ולנטר תוצרי פירוק שלה בהנשמה?",options:["איזופלורן","ביקרבונט","רוקורוניום"],correct:1,explanation:"ביקרבונט מתפרק ל-CO2 שניתן לנטר בקפנוגרף"},
+  {q:"איזה אירוע הרדמתי היסטורי התרחש במפגש בין מלכה לג׳ון סנואו?",options:["הרדמה אפידורלית","הרדמה ספינלית","הרדמה כללית"],correct:2,explanation:"הרדמה כללית ללידה — בתקופה שבה טיפול כאב בלידה נחשב אסור"},
+  {q:"על שם איזה אזור בישראל קיימת תסמונת הקשורה בהפרעה אלקטרוליטרית?",options:["ים המלח","ירושלים","חיפה"],correct:0,explanation:"תסמונת ים המלח — הפרעה אלקטרוליטרית במקרי כמעט טביעה"},
+  {q:"מי היה הראשון להעריך משך צום על ידי בדיקה של הקיבה?",options:["הרמב\"ם","אבן סינא","היפוקרטס"],correct:1,explanation:"אבן סינא העריך משך צום על ידי ניקוש בועת האוויר בקיבה"}
+];
+
+/* ═══════════════════════════════════════
+   STORAGE KEYS
+═══════════════════════════════════════ */
+const KEY = {
+  CUSTOM: 'trivia_custom_q_v2',
+  EDITED: 'trivia_edited_q_v2',
+  DISABLED: 'trivia_disabled_q_v2',
+  LB: 'trivia_lb_v2',
+  PW: 'trivia_admin_pw_v2',
+  THEME: 'trivia_theme_v2',
+  SYNC: 'trivia_sync_cfg_v2'
+};
+const DEFAULT_PW = 'admin2024';
+const TIMER_MAX = 20;
+const CIRC = 2 * Math.PI * 24;
+
+/* ═══════════════════════════════════════
+   STORAGE HELPERS
+═══════════════════════════════════════ */
+const ls = {
+  get(k, def=null){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){return def}},
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){return false}}
+};
+
+function getCustomQs(){ return ls.get(KEY.CUSTOM, []); }
+function setCustomQs(arr){ ls.set(KEY.CUSTOM, arr); }
+function getEditedQs(){ return ls.get(KEY.EDITED, {}); } // {builtinIndex: {q,options,correct,explanation}}
+function setEditedQs(obj){ ls.set(KEY.EDITED, obj); }
+function getDisabledQs(){ return ls.get(KEY.DISABLED, []); } // [builtinIndex]
+function setDisabledQs(arr){ ls.set(KEY.DISABLED, arr); }
+function getLB(){ return ls.get(KEY.LB, []); }
+function setLB(arr){ ls.set(KEY.LB, arr); }
+function getPW(){ return ls.get(KEY.PW, DEFAULT_PW); }
+function setPW(v){ ls.set(KEY.PW, v); }
+
+/* ═══════════════════════════════════════
+   CLOUD SYNC (JSONBin.io)
+═══════════════════════════════════════ */
+const Cloud = {
+  getConfig(){ return ls.get(KEY.SYNC, null); },
+  setConfig(cfg){ ls.set(KEY.SYNC, cfg); },
+  clearConfig(){ try{ localStorage.removeItem(KEY.SYNC); }catch(e){} },
+  isConfigured(){
+    const c = this.getConfig();
+    return !!(c && c.binId && c.key);
+  },
+  async pull(){
+    const c = this.getConfig();
+    if (!c) throw new Error('לא הוגדר סנכרון');
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${c.binId}/latest`, {
+      headers: { 'X-Master-Key': c.key, 'X-Bin-Meta': 'false' }
+    });
+    if (!res.ok) throw new Error('שגיאת רשת: ' + res.status);
+    const data = await res.json();
+    return data && typeof data === 'object' ? data : {};
+  },
+  async push(data){
+    const c = this.getConfig();
+    if (!c) throw new Error('לא הוגדר סנכרון');
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${c.binId}`, {
+      method: 'PUT',
+      headers: {
+        'X-Master-Key': c.key,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error('שגיאת רשת: ' + res.status);
+    return res.json();
+  },
+  async pullOr(fallback){
+    try{ return await this.pull(); }catch(e){ return fallback; }
+  },
+  encodeShare(){
+    const c = this.getConfig();
+    if (!c) return '';
+    try{ return btoa(unescape(encodeURIComponent(`${c.binId}|${c.key}`))); }catch(e){ return ''; }
+  },
+  decodeShare(code){
+    try{
+      const decoded = decodeURIComponent(escape(atob(code.trim())));
+      const [binId, key] = decoded.split('|');
+      if (!binId || !key) return null;
+      return { binId, key };
+    }catch(e){ return null; }
+  }
+};
+
+/* Sync status indicator */
+function setSyncStatus(state){
+  const dot = document.getElementById('sync-dot');
+  dot.classList.remove('synced','syncing','error','local');
+  dot.classList.add(state);
+  const titles = {
+    synced: 'מסונכרן עם הענן',
+    syncing: 'מסנכרן...',
+    error: 'שגיאת סנכרון — נשמר מקומית',
+    local: 'מקומי בלבד — אין סנכרון בענן'
+  };
+  document.getElementById('sync-indicator').title = titles[state] || '';
+}
+
+/* Aggregate data getter/setter */
+function getAllData(){
+  return {
+    customQs: getCustomQs(),
+    editedQs: getEditedQs(),
+    disabledQs: getDisabledQs(),
+    leaderboard: getLB(),
+    _updatedAt: Date.now()
+  };
+}
+function setAllData(d){
+  if (!d || typeof d !== 'object') return;
+  if (Array.isArray(d.customQs)) setCustomQs(d.customQs);
+  if (d.editedQs && typeof d.editedQs === 'object') setEditedQs(d.editedQs);
+  if (Array.isArray(d.disabledQs)) setDisabledQs(d.disabledQs);
+  if (Array.isArray(d.leaderboard)) setLB(d.leaderboard);
+}
+
+/* Pull cloud data into local storage */
+async function syncPull(silent=false){
+  if (!Cloud.isConfigured()) return false;
+  if (!silent) setSyncStatus('syncing');
+  try{
+    const d = await Cloud.pull();
+    setAllData(d);
+    setSyncStatus('synced');
+    return true;
+  }catch(e){
+    setSyncStatus('error');
+    if (!silent) toast('שגיאה במשיכה מהענן', 'err');
+    return false;
+  }
+}
+
+/* Push local data to cloud (debounced) */
+let _pushTimer = null;
+function syncPush(immediate=false){
+  if (!Cloud.isConfigured()) return;
+  if (immediate){
+    if (_pushTimer){ clearTimeout(_pushTimer); _pushTimer = null; }
+    return _doPush();
+  }
+  setSyncStatus('syncing');
+  if (_pushTimer) clearTimeout(_pushTimer);
+  _pushTimer = setTimeout(_doPush, 700);
+}
+async function _doPush(){
+  _pushTimer = null;
+  if (!Cloud.isConfigured()) return;
+  try{
+    await Cloud.push(getAllData());
+    setSyncStatus('synced');
+  }catch(e){
+    setSyncStatus('error');
+  }
+}
+
+/* Critical write: pull, apply mutator, push — preserves concurrent edits */
+async function syncMerge(mutator){
+  if (!Cloud.isConfigured()){
+    const data = getAllData();
+    mutator(data);
+    setAllData(data);
+    return data;
+  }
+  setSyncStatus('syncing');
+  try{
+    const cloud = await Cloud.pull();
+    setAllData(cloud);
+  }catch(e){
+    /* fall back to local */
+  }
+  const data = getAllData();
+  mutator(data);
+  setAllData(data);
+  try{
+    await Cloud.push(data);
+    setSyncStatus('synced');
+  }catch(e){
+    setSyncStatus('error');
+  }
+  return data;
+}
+
+/* Build the active question pool */
+function buildPool(){
+  const edited = getEditedQs();
+  const disabled = new Set(getDisabledQs());
+  const builtin = BUILTIN.map((q, i) => {
+    if (disabled.has(i)) return null;
+    if (edited[i]) return { ...edited[i], _src: 'builtin', _idx: i };
+    return { ...q, _src: 'builtin', _idx: i };
+  }).filter(Boolean);
+  const custom = getCustomQs().map((q, i) => ({ ...q, _src: 'custom', _idx: i }));
+  return [...builtin, ...custom];
+}
+
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+const S = {
+  nick:'', qs:[], cur:0, score:0, correct:0,
+  timer:null, timeLeft:TIMER_MAX, answered:false,
+  qStart:0, times:[], isAdmin:false
+};
+
+/* ═══════════════════════════════════════
+   THEME
+═══════════════════════════════════════ */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  ls.set(KEY.THEME, t);
+  const btn = document.getElementById('icon-moon');
+  if (t === 'dark') {
+    btn.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
+  } else {
+    btn.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  }
+}
+document.getElementById('theme-toggle').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  applyTheme(cur === 'light' ? 'dark' : 'light');
+});
+
+/* ═══════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════ */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  const tabName = id.replace('screen-','');
+  const tab = document.querySelector(`[data-screen="${tabName}"]`);
+  if (tab) tab.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('nav-tabs').addEventListener('click', async e => {
+  const tab = e.target.closest('[data-screen]');
+  if (!tab) return;
+  const name = tab.getAttribute('data-screen');
+  if (S.timer) clearInterval(S.timer);
+  show('screen-' + name);
+  if (Cloud.isConfigured()) await syncPull(true);
+  if (name === 'home') refreshHome();
+  if (name === 'leaderboard') renderLB();
+  if (name === 'admin') S.isAdmin ? renderAdmin() : (document.getElementById('admin-login').style.display='block', document.getElementById('admin-panel').style.display='none');
+});
+
+/* ═══════════════════════════════════════
+   HOME
+═══════════════════════════════════════ */
+function refreshHome(){
+  const pool = buildPool();
+  const lb = getLB();
+  document.getElementById('stat-total').textContent = pool.length;
+  document.getElementById('stat-players').textContent = lb.length;
+  document.getElementById('stat-top').textContent = lb[0] ? lb[0].score : '—';
+}
+
+document.getElementById('btn-start').addEventListener('click', async () => {
+  const nick = document.getElementById('nick').value.trim();
+  if (!nick) { toast('נא להזין כינוי', 'err'); return; }
+  if (nick.length > 20) { toast('כינוי מקסימלי 20 תווים', 'err'); return; }
+  // Pull latest from cloud before starting so questions are up to date
+  if (Cloud.isConfigured()) await syncPull(true);
+  const pool = buildPool();
+  if (pool.length < 1) { toast('אין שאלות במאגר', 'err'); return; }
+  S.nick = nick;
+  startGame();
+});
+
+/* ═══════════════════════════════════════
+   GAME
+═══════════════════════════════════════ */
+function shuffle(arr){
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startGame(){
+  const pool = buildPool();
+  S.qs = shuffle(pool).slice(0, Math.min(10, pool.length));
+  S.cur = 0; S.score = 0; S.correct = 0; S.times = [];
+  show('screen-game');
+  loadQ();
+}
+
+function loadQ(){
+  if (S.cur >= S.qs.length) { endGame(); return; }
+  S.answered = false;
+  S.timeLeft = TIMER_MAX;
+  const q = S.qs[S.cur];
+
+  // Shuffle option order, remember correct
+  const order = shuffle(q.options.map((o,i)=>({o,i})));
+  S._displayOrder = order;
+  S._displayCorrect = order.findIndex(x => x.i === q.correct);
+
+  document.getElementById('q-counter').textContent = `שאלה ${S.cur+1} מתוך ${S.qs.length}`;
+  document.getElementById('progress-fill').style.width = `${((S.cur)/S.qs.length)*100}%`;
+  document.getElementById('score-display').textContent = S.score;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('feedback').classList.remove('show','ok','no');
+  document.getElementById('next-row').style.display = 'none';
+
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  const letters = ['א','ב','ג','ד'];
+  order.forEach((entry, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${escapeHTML(entry.o)}</span>`;
+    btn.addEventListener('click', () => answer(i, btn));
+    list.appendChild(btn);
+  });
+
+  startTimer();
+  S.qStart = Date.now();
+}
+
+function startTimer(){
+  if (S.timer) clearInterval(S.timer);
+  updateTimerUI(S.timeLeft);
+  S.timer = setInterval(() => {
+    S.timeLeft--;
+    updateTimerUI(S.timeLeft);
+    if (S.timeLeft <= 0) {
+      clearInterval(S.timer);
+      if (!S.answered) timeUp();
+    }
+  }, 1000);
+}
+
+function updateTimerUI(t){
+  const bar = document.getElementById('timer-bar');
+  const txt = document.getElementById('timer-text');
+  bar.style.strokeDasharray = CIRC;
+  bar.style.strokeDashoffset = CIRC * (1 - t / TIMER_MAX);
+  if (t <= 5) bar.style.stroke = 'var(--error)';
+  else if (t <= 10) bar.style.stroke = 'var(--warn)';
+  else bar.style.stroke = 'var(--accent)';
+  txt.textContent = Math.max(0, t);
+}
+
+function answer(idx, btnEl){
+  if (S.answered) return;
+  S.answered = true;
+  clearInterval(S.timer);
+  const elapsed = Math.min(TIMER_MAX, (Date.now() - S.qStart) / 1000);
+  S.times.push(elapsed);
+  const isCorrect = idx === S._displayCorrect;
+  const q = S.qs[S.cur];
+
+  // Score: 100 base + up to 100 time bonus
+  if (isCorrect) {
+    const bonus = Math.round(((TIMER_MAX - elapsed) / TIMER_MAX) * 100);
+    const pts = 100 + bonus;
+    S.score += pts;
+    S.correct++;
+    btnEl.classList.add('correct');
+    showFeedback(true, `נכון! +${pts} נקודות`, q.explanation);
+  } else {
+    btnEl.classList.add('wrong');
+    const correctBtn = document.querySelectorAll('.opt-btn')[S._displayCorrect];
+    if (correctBtn) correctBtn.classList.add('correct');
+    showFeedback(false, 'תשובה שגויה', q.explanation);
+  }
+
+  document.querySelectorAll('.opt-btn').forEach((b,i) => {
+    b.disabled = true;
+    if (i !== idx && i !== S._displayCorrect) b.classList.add('faded');
+  });
+  document.getElementById('score-display').textContent = S.score;
+  document.getElementById('next-row').style.display = 'flex';
+}
+
+function timeUp(){
+  S.answered = true;
+  S.times.push(TIMER_MAX);
+  const q = S.qs[S.cur];
+  const correctBtn = document.querySelectorAll('.opt-btn')[S._displayCorrect];
+  if (correctBtn) correctBtn.classList.add('correct');
+  document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+  showFeedback(false, 'נגמר הזמן', q.explanation);
+  document.getElementById('next-row').style.display = 'flex';
+}
+
+function showFeedback(ok, title, exp){
+  const el = document.getElementById('feedback');
+  el.classList.add('show', ok ? 'ok' : 'no');
+  document.getElementById('feedback-title').textContent = title;
+  document.getElementById('feedback-exp').textContent = exp || '';
+}
+
+document.getElementById('btn-next').addEventListener('click', () => {
+  S.cur++;
+  loadQ();
+});
+
+async function endGame(){
+  show('screen-result');
+  const avgTime = S.times.length ? (S.times.reduce((a,b)=>a+b,0)/S.times.length).toFixed(1) : 0;
+  document.getElementById('result-score').textContent = S.score;
+  document.getElementById('meta-correct').textContent = `${S.correct}/${S.qs.length}`;
+  document.getElementById('meta-time').textContent = `${avgTime} ש׳`;
+  document.getElementById('meta-rank').textContent = '...';
+
+  const entry = {
+    nick: S.nick,
+    score: S.score,
+    correct: S.correct,
+    total: S.qs.length,
+    avgTime: parseFloat(avgTime),
+    date: Date.now()
+  };
+
+  // Use syncMerge to safely add entry while preserving other devices' entries
+  await syncMerge(data => {
+    const lb = data.leaderboard || [];
+    lb.push(entry);
+    lb.sort((a,b) => b.score - a.score || a.avgTime - b.avgTime);
+    data.leaderboard = lb.slice(0, 100);
+  });
+
+  const lb = getLB();
+  const rank = lb.findIndex(e => e.date === entry.date && e.nick === entry.nick) + 1;
+  document.getElementById('meta-rank').textContent = rank > 0 ? `#${rank}` : '—';
+
+  if (rank === 1) {
+    document.getElementById('result-title').textContent = '🏆 שיא חדש!';
+    document.getElementById('result-sub').textContent = 'הגעת למקום הראשון בלוח השיאים';
+  } else if (rank > 0 && rank <= 3) {
+    document.getElementById('result-title').textContent = 'כל הכבוד!';
+    document.getElementById('result-sub').textContent = `נכנסת לטופ ${rank} בלוח השיאים`;
+  } else {
+    document.getElementById('result-title').textContent = 'סבב הסתיים';
+    document.getElementById('result-sub').textContent = `קיבלת ${S.correct} מתוך ${S.qs.length}`;
+  }
+}
+
+document.getElementById('btn-play-again').addEventListener('click', () => startGame());
+document.getElementById('btn-to-leaderboard').addEventListener('click', async () => { show('screen-leaderboard'); await syncPull(true); renderLB(); });
+document.getElementById('btn-to-home').addEventListener('click', () => { show('screen-home'); refreshHome(); });
+
+/* ═══════════════════════════════════════
+   LEADERBOARD
+═══════════════════════════════════════ */
+function renderLB(){
+  const lb = getLB();
+  const t = document.getElementById('lb-table');
+  if (!lb.length) {
+    t.innerHTML = '<div class="lb-empty">אין עדיין רשומות בלוח השיאים. התחילי לשחק כדי להופיע כאן!</div>';
+    return;
+  }
+  let html = `<div class="lb-row header">
+    <div>דירוג</div><div>כינוי</div><div>פרטים</div><div style="text-align:left">ניקוד</div>
+  </div>`;
+  lb.slice(0, 20).forEach((e, i) => {
+    const rankClass = i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i+1);
+    const dt = new Date(e.date);
+    const dateStr = `${dt.getDate()}/${dt.getMonth()+1}/${String(dt.getFullYear()).slice(-2)}`;
+    html += `<div class="lb-row">
+      <div class="lb-rank ${rankClass}">${medal}</div>
+      <div class="lb-name">${escapeHTML(e.nick)}</div>
+      <div class="lb-meta">${e.correct}/${e.total} · ${e.avgTime}ש׳ · ${dateStr}</div>
+      <div class="lb-score">${e.score}</div>
+    </div>`;
+  });
+  t.innerHTML = html;
+}
+
+/* ═══════════════════════════════════════
+   ADD QUESTION
+═══════════════════════════════════════ */
+document.getElementById('btn-add-q').addEventListener('click', async () => {
+  const q = document.getElementById('aq-q').value.trim();
+  const exp = document.getElementById('aq-exp').value.trim();
+  const inputs = document.querySelectorAll('#aq-options input[type=text]');
+  const opts = Array.from(inputs).map(i => i.value.trim()).filter(Boolean);
+  const correctIdxRaw = parseInt(document.querySelector('input[name="aq-correct"]:checked').value, 10);
+
+  if (!q) { toast('נא להזין שאלה', 'err'); return; }
+  if (opts.length < 2) { toast('צריכה להיות לפחות 2 אפשרויות', 'err'); return; }
+  if (!exp) { toast('נא להזין הסבר לתשובה', 'err'); return; }
+
+  // Map correctIdxRaw (which references the original 0-3 slots) to opts array (filtered)
+  const filledIndices = Array.from(inputs).map((i, idx) => i.value.trim() ? idx : -1).filter(x => x >= 0);
+  const correctInFilled = filledIndices.indexOf(correctIdxRaw);
+  if (correctInFilled < 0) { toast('התשובה הנכונה חייבת להיות במסיח שמולא', 'err'); return; }
+
+  const newQ = { q, options: opts, correct: correctInFilled, explanation: exp, addedAt: Date.now() };
+
+  // Use syncMerge to preserve other devices' additions
+  await syncMerge(data => {
+    const customs = data.customQs || [];
+    customs.push(newQ);
+    data.customQs = customs;
+  });
+
+  // Clear form
+  document.getElementById('aq-q').value = '';
+  document.getElementById('aq-exp').value = '';
+  inputs.forEach(i => i.value = '');
+  document.querySelector('input[name="aq-correct"][value="0"]').checked = true;
+  toast('השאלה נוספה למאגר בהצלחה ✓', 'ok');
+  refreshHome();
+});
+
+/* ═══════════════════════════════════════
+   ADMIN
+═══════════════════════════════════════ */
+document.getElementById('btn-admin-login').addEventListener('click', () => {
+  const pw = document.getElementById('admin-pw').value;
+  if (pw === getPW()) {
+    S.isAdmin = true;
+    document.getElementById('admin-login').style.display = 'none';
+    document.getElementById('admin-panel').style.display = 'block';
+    document.getElementById('admin-pw').value = '';
+    renderAdmin();
+  } else {
+    toast('סיסמה שגויה', 'err');
+  }
+});
+
+document.querySelectorAll('.admin-tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.admin-tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    const target = t.getAttribute('data-admin-tab');
+    document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('admin-tab-' + target).classList.add('active');
+    if (target === 'questions') renderAdminQs();
+    if (target === 'scores') renderAdminLB();
+  });
+});
+
+function renderAdmin(){
+  renderAdminQs();
+}
+
+function renderAdminQs(){
+  const edited = getEditedQs();
+  const disabled = new Set(getDisabledQs());
+  const customs = getCustomQs();
+  const list = document.getElementById('admin-q-list');
+  let html = '';
+  let total = 0;
+
+  // Builtin questions
+  BUILTIN.forEach((q, i) => {
+    const isDisabled = disabled.has(i);
+    if (!isDisabled) total++;
+    const eff = edited[i] || q;
+    html += `<div class="q-list-item" style="${isDisabled?'opacity:0.5':''}">
+      <div class="q-list-head">
+        <div class="q-list-q">${escapeHTML(eff.q)}</div>
+        <span class="q-list-tag">מובנית #${i+1}</span>
+      </div>
+      <div class="q-list-meta">תשובה: ${escapeHTML(eff.options[eff.correct])} · ${eff.options.length} מסיחים${isDisabled?' · מושבתת':''}</div>
+      <div class="q-list-actions">
+        <button class="btn btn-ghost btn-sm" onclick="editBuiltin(${i})">עריכה</button>
+        <button class="btn btn-ghost btn-sm" onclick="toggleBuiltin(${i})">${isDisabled?'הפעלה':'השבתה'}</button>
+        ${edited[i] ? `<button class="btn btn-ghost btn-sm" onclick="resetBuiltin(${i})">איפוס לברירת מחדל</button>` : ''}
+      </div>
+    </div>`;
+  });
+
+  // Custom questions
+  customs.forEach((q, i) => {
+    total++;
+    html += `<div class="q-list-item">
+      <div class="q-list-head">
+        <div class="q-list-q">${escapeHTML(q.q)}</div>
+        <span class="q-list-tag custom">משתמשת</span>
+      </div>
+      <div class="q-list-meta">תשובה: ${escapeHTML(q.options[q.correct])} · ${q.options.length} מסיחים</div>
+      <div class="q-list-actions">
+        <button class="btn btn-ghost btn-sm" onclick="editCustom(${i})">עריכה</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCustom(${i})">מחיקה</button>
+      </div>
+    </div>`;
+  });
+
+  list.innerHTML = html;
+  document.getElementById('admin-q-count').textContent = total;
+}
+
+function renderAdminLB(){
+  const lb = getLB();
+  const list = document.getElementById('admin-lb-list');
+  if (!lb.length) {
+    list.innerHTML = '<div class="lb-empty">אין רשומות בלוח השיאים.</div>';
+    return;
+  }
+  let html = '';
+  lb.forEach((e, i) => {
+    const dt = new Date(e.date);
+    const dateStr = `${dt.getDate()}/${dt.getMonth()+1}/${dt.getFullYear()}`;
+    html += `<div class="q-list-item">
+      <div class="q-list-head">
+        <div class="q-list-q">#${i+1} · ${escapeHTML(e.nick)} · ${e.score} נקודות</div>
+        <span class="q-list-tag">${dateStr}</span>
+      </div>
+      <div class="q-list-meta">${e.correct}/${e.total} נכונות · זמן ממוצע ${e.avgTime} ש׳</div>
+      <div class="q-list-actions">
+        <button class="btn btn-ghost btn-sm" onclick="editLBEntry(${i})">עריכת כינוי</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteLBEntry(${i})">מחיקה</button>
+      </div>
+    </div>`;
+  });
+  list.innerHTML = html;
+}
+
+window.toggleBuiltin = function(i){
+  const disabled = getDisabledQs();
+  const idx = disabled.indexOf(i);
+  if (idx >= 0) disabled.splice(idx, 1);
+  else disabled.push(i);
+  setDisabledQs(disabled);
+  renderAdminQs();
+  syncPush();
+  toast('עודכן ✓', 'ok');
+};
+
+window.resetBuiltin = function(i){
+  if (!confirm('לאפס שאלה זו לברירת המחדל?')) return;
+  const edited = getEditedQs();
+  delete edited[i];
+  setEditedQs(edited);
+  renderAdminQs();
+  syncPush();
+  toast('אופסה לברירת מחדל ✓', 'ok');
+};
+
+window.editBuiltin = function(i){
+  const edited = getEditedQs();
+  const eff = edited[i] || BUILTIN[i];
+  openQuestionEditor(eff, (updated) => {
+    const eds = getEditedQs();
+    eds[i] = updated;
+    setEditedQs(eds);
+    renderAdminQs();
+    syncPush();
+    toast('השאלה עודכנה ✓', 'ok');
+  });
+};
+
+window.editCustom = function(i){
+  const customs = getCustomQs();
+  openQuestionEditor(customs[i], (updated) => {
+    customs[i] = { ...customs[i], ...updated };
+    setCustomQs(customs);
+    renderAdminQs();
+    syncPush();
+    toast('השאלה עודכנה ✓', 'ok');
+  });
+};
+
+window.deleteCustom = function(i){
+  if (!confirm('למחוק שאלה זו לצמיתות?')) return;
+  const customs = getCustomQs();
+  customs.splice(i, 1);
+  setCustomQs(customs);
+  renderAdminQs();
+  syncPush();
+  toast('נמחקה ✓', 'ok');
+};
+
+window.editLBEntry = function(i){
+  const lb = getLB();
+  const e = lb[i];
+  const newNick = prompt('כינוי חדש:', e.nick);
+  if (!newNick) return;
+  lb[i].nick = newNick.trim().slice(0, 20);
+  setLB(lb);
+  renderAdminLB();
+  syncPush();
+  toast('עודכן ✓', 'ok');
+};
+
+window.deleteLBEntry = function(i){
+  if (!confirm('למחוק רשומה זו מלוח השיאים?')) return;
+  const lb = getLB();
+  lb.splice(i, 1);
+  setLB(lb);
+  renderAdminLB();
+  syncPush();
+  toast('נמחקה ✓', 'ok');
+};
+
+/* Question editor modal */
+let modalSaveCB = null;
+function openQuestionEditor(q, onSave){
+  const body = document.getElementById('modal-body');
+  body.innerHTML = `
+    <div class="form-group">
+      <label class="form-label">השאלה</label>
+      <textarea id="m-q">${escapeHTML(q.q)}</textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">המסיחים (סמני את הנכון)</label>
+      <div class="options-inputs" id="m-opts"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">הסבר</label>
+      <textarea id="m-exp">${escapeHTML(q.explanation || '')}</textarea>
+    </div>
+  `;
+  const opts = document.getElementById('m-opts');
+  for (let i = 0; i < 4; i++) {
+    const v = q.options[i] || '';
+    const checked = q.correct === i ? 'checked' : '';
+    opts.innerHTML += `
+      <div class="option-input-row">
+        <label class="option-radio-label"><input type="radio" name="m-correct" value="${i}" ${checked}> נכונה</label>
+        <input type="text" data-opt="${i}" value="${escapeAttr(v)}" placeholder="מסיח ${i+1}">
+      </div>`;
+  }
+  modalSaveCB = () => {
+    const newQ = document.getElementById('m-q').value.trim();
+    const newExp = document.getElementById('m-exp').value.trim();
+    const inputs = document.querySelectorAll('#m-opts input[type=text]');
+    const newOpts = Array.from(inputs).map(i => i.value.trim());
+    const correctRaw = parseInt(document.querySelector('input[name="m-correct"]:checked').value, 10);
+    if (!newQ || !newExp) { toast('השאלה וההסבר חובה', 'err'); return false; }
+    const filledIdx = newOpts.map((v,i)=>v?i:-1).filter(x=>x>=0);
+    if (filledIdx.length < 2) { toast('לפחות 2 מסיחים', 'err'); return false; }
+    const filtered = newOpts.filter(Boolean);
+    const correctInFiltered = filledIdx.indexOf(correctRaw);
+    if (correctInFiltered < 0) { toast('התשובה הנכונה חייבת להיות במסיח שמולא', 'err'); return false; }
+    onSave({ q:newQ, options:filtered, correct:correctInFiltered, explanation:newExp });
+    return true;
+  };
+  document.getElementById('modal').classList.add('show');
+}
+document.getElementById('modal-save').addEventListener('click', () => {
+  if (modalSaveCB && modalSaveCB() !== false) closeModal();
+});
+document.getElementById('modal-cancel').addEventListener('click', closeModal);
+function closeModal(){
+  document.getElementById('modal').classList.remove('show');
+  modalSaveCB = null;
+}
+
+/* Admin settings */
+document.getElementById('btn-change-pw').addEventListener('click', () => {
+  const np = document.getElementById('new-pw').value;
+  if (!np || np.length < 4) { toast('סיסמה חייבת להיות באורך 4 תווים לפחות', 'err'); return; }
+  setPW(np);
+  document.getElementById('new-pw').value = '';
+  toast('הסיסמה עודכנה ✓', 'ok');
+});
+
+document.getElementById('btn-clear-lb').addEventListener('click', () => {
+  if (!confirm('למחוק את כל לוח השיאים?')) return;
+  setLB([]);
+  renderAdminLB();
+  syncPush();
+  toast('לוח השיאים אופס ✓', 'ok');
+});
+
+document.getElementById('btn-clear-cq').addEventListener('click', () => {
+  if (!confirm('למחוק את כל השאלות שנוספו על ידי משתמשות?')) return;
+  setCustomQs([]);
+  renderAdminQs();
+  syncPush();
+  toast('השאלות המותאמות נמחקו ✓', 'ok');
+});
+
+document.getElementById('btn-logout').addEventListener('click', () => {
+  S.isAdmin = false;
+  document.getElementById('admin-login').style.display = 'block';
+  document.getElementById('admin-panel').style.display = 'none';
+});
+
+/* Export / Import */
+document.getElementById('btn-export').addEventListener('click', () => {
+  const data = {
+    customQs: getCustomQs(),
+    editedQs: getEditedQs(),
+    disabledQs: getDisabledQs(),
+    leaderboard: getLB(),
+    exportedAt: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `trivia-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  toast('הנתונים יוצאו ✓', 'ok');
+});
+
+document.getElementById('btn-import').addEventListener('click', () => {
+  document.getElementById('file-import').click();
+});
+document.getElementById('file-import').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!confirm('היבוא יחליף את כל הנתונים הקיימים. להמשיך?')) return;
+      if (data.customQs) setCustomQs(data.customQs);
+      if (data.editedQs) setEditedQs(data.editedQs);
+      if (data.disabledQs) setDisabledQs(data.disabledQs);
+      if (data.leaderboard) setLB(data.leaderboard);
+      renderAdminQs();
+      syncPush();
+      toast('הנתונים יובאו בהצלחה ✓', 'ok');
+    } catch(err) {
+      toast('קובץ לא תקין', 'err');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+/* ═══════════════════════════════════════
+   SYNC UI HANDLERS
+═══════════════════════════════════════ */
+function refreshSyncUI(){
+  const connected = Cloud.isConfigured();
+  document.getElementById('sync-not-connected').style.display = connected ? 'none' : 'block';
+  document.getElementById('sync-connected').style.display = connected ? 'block' : 'none';
+  if (connected) {
+    document.getElementById('sync-share-display').value = Cloud.encodeShare();
+    setSyncStatus('synced');
+  } else {
+    setSyncStatus('local');
+  }
+}
+
+document.getElementById('btn-sync-connect').addEventListener('click', async () => {
+  const binId = document.getElementById('sync-bin-id').value.trim();
+  const key = document.getElementById('sync-key').value.trim();
+  if (!binId || !key) { toast('נא למלא את שני השדות', 'err'); return; }
+  Cloud.setConfig({ binId, key });
+  setSyncStatus('syncing');
+  try {
+    // Try to pull first; if bin is empty, push current local state to initialize
+    const cloud = await Cloud.pull();
+    if (cloud && Object.keys(cloud).length > 0 && (cloud.customQs || cloud.leaderboard || cloud.editedQs || cloud.disabledQs)) {
+      if (confirm('נמצאו נתונים קיימים בענן. לטעון אותם למכשיר זה? (בחירה ב"ביטול" תדחוף את הנתונים המקומיים לענן)')) {
+        setAllData(cloud);
+      } else {
+        await Cloud.push(getAllData());
+      }
+    } else {
+      // Empty cloud - push local
+      await Cloud.push(getAllData());
+    }
+    setSyncStatus('synced');
+    refreshSyncUI();
+    refreshHome();
+    toast('החיבור הוגדר בהצלחה ✓', 'ok');
+  } catch (e) {
+    Cloud.clearConfig();
+    setSyncStatus('local');
+    toast('חיבור נכשל. בדקי את ה-Bin ID והמפתח', 'err');
+  }
+});
+
+document.getElementById('btn-sync-from-code').addEventListener('click', async () => {
+  const code = document.getElementById('sync-share-code').value.trim();
+  if (!code) { toast('נא להדביק את קוד השיתוף', 'err'); return; }
+  const cfg = Cloud.decodeShare(code);
+  if (!cfg) { toast('קוד שיתוף לא תקין', 'err'); return; }
+  Cloud.setConfig(cfg);
+  setSyncStatus('syncing');
+  try {
+    const cloud = await Cloud.pull();
+    setAllData(cloud);
+    setSyncStatus('synced');
+    refreshSyncUI();
+    refreshHome();
+    toast('חובר בהצלחה לסנכרון משותף ✓', 'ok');
+  } catch (e) {
+    Cloud.clearConfig();
+    setSyncStatus('local');
+    toast('חיבור נכשל. בדקי את קוד השיתוף', 'err');
+  }
+});
+
+document.getElementById('btn-copy-code').addEventListener('click', () => {
+  const code = document.getElementById('sync-share-display').value;
+  if (!code) return;
+  navigator.clipboard?.writeText(code).then(
+    () => toast('הקוד הועתק ✓', 'ok'),
+    () => {
+      const el = document.getElementById('sync-share-display');
+      el.select(); document.execCommand('copy');
+      toast('הקוד הועתק ✓', 'ok');
+    }
+  );
+});
+
+document.getElementById('btn-sync-pull').addEventListener('click', async () => {
+  if (!confirm('משיכה תחליף את הנתונים המקומיים בנתונים מהענן. להמשיך?')) return;
+  const ok = await syncPull();
+  if (ok) {
+    renderAdminQs(); renderAdminLB(); refreshHome();
+    toast('הנתונים נמשכו מהענן ✓', 'ok');
+  }
+});
+
+document.getElementById('btn-sync-push').addEventListener('click', async () => {
+  if (!confirm('דחיפה תחליף את הנתונים בענן בנתונים המקומיים. להמשיך?')) return;
+  setSyncStatus('syncing');
+  try {
+    await Cloud.push(getAllData());
+    setSyncStatus('synced');
+    toast('הנתונים נדחפו לענן ✓', 'ok');
+  } catch (e) {
+    setSyncStatus('error');
+    toast('דחיפה נכשלה', 'err');
+  }
+});
+
+document.getElementById('btn-sync-disconnect').addEventListener('click', () => {
+  if (!confirm('לנתק את המכשיר הזה מהסנכרון? הנתונים המקומיים יישארו.')) return;
+  Cloud.clearConfig();
+  refreshSyncUI();
+  toast('נותק מהסנכרון', 'ok');
+});
+
+document.getElementById('sync-indicator').addEventListener('click', () => {
+  // Quick visit to admin > settings > sync section
+  if (S.isAdmin) {
+    show('screen-admin');
+    document.querySelectorAll('.admin-tab').forEach(x => x.classList.remove('active'));
+    document.querySelector('[data-admin-tab="settings"]').classList.add('active');
+    document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('admin-tab-settings').classList.add('active');
+  } else {
+    const status = Cloud.isConfigured() ? 'מסונכרן עם הענן ✓' : 'מצב מקומי בלבד — להגדרת סנכרון יש להיכנס למסך הניהול';
+    toast(status, 'ok');
+  }
+});
+
+/* ═══════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════ */
+function escapeHTML(s){
+  return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(s){ return escapeHTML(s); }
+
+function toast(msg, type='ok'){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ═══════════════════════════════════════
+   INIT
+═══════════════════════════════════════ */
+async function init(){
+  applyTheme(ls.get(KEY.THEME, 'light'));
+
+  // Auto-config from URL hash (e.g. index.html#sync=BASE64CODE)
+  if (location.hash && location.hash.indexOf('sync=') >= 0){
+    const code = location.hash.split('sync=')[1].split('&')[0];
+    const cfg = Cloud.decodeShare(decodeURIComponent(code));
+    if (cfg && !Cloud.isConfigured()){
+      Cloud.setConfig(cfg);
+      history.replaceState(null, '', location.pathname);
+      toast('מתחברת לסנכרון משותף...', 'ok');
+    }
+  }
+
+  // Initial pull from cloud if configured
+  if (Cloud.isConfigured()){
+    setSyncStatus('syncing');
+    await syncPull(true);
+  } else {
+    setSyncStatus('local');
+  }
+
+  refreshHome();
+  refreshSyncUI();
+
+  // When user returns to the tab, refresh from cloud
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Cloud.isConfigured()){
+      syncPull(true).then(() => {
+        const active = document.querySelector('.screen.active')?.id;
+        if (active === 'screen-home') refreshHome();
+        if (active === 'screen-leaderboard') renderLB();
+      });
+    }
+  });
+}
+init();
+</script>
+
+</body>
+</html>
